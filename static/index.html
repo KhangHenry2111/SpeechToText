@@ -3,322 +3,239 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f2">
-  <title>Âm thanh thành chữ</title>
+  <title>Smart Drive</title>
   <style>
-    :root {
-      color-scheme: light;
-      --ink: #172d28;
-      --muted: #64736e;
-      --paper: #f6f7f2;
-      --surface: #ffffff;
-      --line: #dce4df;
-      --green: #176f56;
-      --green-dark: #10513f;
-      --mint: #dff3e8;
-      --coral: #e56d55;
-      --yellow: #f4c95d;
-      font-family: "Aptos", "Segoe UI", sans-serif;
-      color: var(--ink);
-      background: var(--paper);
+    :root { font-family: "Aptos", "Segoe UI", sans-serif; color: #172d28; background: #f6f7f2; }
+    body { max-width: 760px; margin: 0 auto; padding: 32px 20px; text-align: center; }
+    .lights { display: flex; justify-content: center; gap: 28px; margin: 28px 0; }
+    .light {
+      width: 120px; height: 120px; border-radius: 50%; border: 6px solid #172d28;
+      font: 700 16px inherit; color: #fff; opacity: .2;
     }
-
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; }
-    button, select { font: inherit; }
-
-    .shell {
-      width: min(100% - 48px, 1120px);
-      margin: 0 auto;
-      padding: 28px 0 64px;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; }
-    .brand-mark {
-      display: grid;
-      width: 35px;
-      aspect-ratio: 1;
-      place-items: center;
-      color: white;
-      background: var(--green);
-      border-radius: 11px;
-    }
-    .brand-mark svg { width: 19px; height: 19px; }
-    .connection { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-    .connection-dot { width: 8px; height: 8px; border-radius: 50%; background: #68a58c; }
-
-    main { padding-top: 68px; }
-    .intro { max-width: 700px; margin-bottom: 34px; animation: appear .5s ease both; }
-    .eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin: 0 0 16px;
-      color: var(--green);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .11em;
-      text-transform: uppercase;
-    }
-    .eyebrow::before { width: 23px; height: 2px; content: ""; background: var(--coral); }
-    h1 {
-      max-width: 640px;
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(42px, 6vw, 68px);
-      font-weight: 500;
-      line-height: 1.02;
-    }
-    h1 span { color: var(--green); }
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-      min-height: 370px;
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      box-shadow: 0 18px 55px rgb(23 45 40 / 6%);
-      animation: appear .65s .08s ease both;
-    }
-    .record-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 38px 28px;
-      background: var(--mint);
-      text-align: center;
-    }
-    .language-row { align-self: flex-end; display: flex; align-items: center; gap: 8px; margin: -12px -8px auto 0; color: var(--muted); font-size: 12px; }
-    .language-row select { padding: 7px 25px 7px 9px; color: var(--ink); background: transparent; border: 1px solid #bdd6ca; border-radius: 5px; }
-    .mic-button {
-      position: relative;
-      display: grid;
-      width: 84px;
-      aspect-ratio: 1;
-      margin: 20px 0 19px;
-      place-items: center;
-      color: white;
-      background: var(--green);
-      border: 0;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: transform .18s ease, background .18s ease;
-    }
-    .mic-button:hover { transform: translateY(-2px); background: var(--green-dark); }
-    .mic-button:focus-visible, select:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
-    .mic-button svg { width: 31px; height: 31px; }
-    .mic-button.recording { background: var(--coral); }
-    .mic-button.recording::after {
-      position: absolute;
-      inset: -8px;
-      border: 1px solid var(--coral);
-      border-radius: 50%;
-      content: "";
-      animation: pulse 1.5s ease-out infinite;
-    }
-    .mic-button:disabled { cursor: wait; opacity: .7; }
-    .record-title { min-height: 24px; margin: 0; font-size: 17px; font-weight: 700; }
-    .record-hint { min-height: 20px; margin: 7px 0 0; color: var(--muted); font-size: 13px; }
-    .level { display: flex; height: 22px; align-items: center; gap: 3px; margin-top: 14px; opacity: .25; }
-    .level.active { opacity: 1; }
-    .level i { width: 3px; height: 7px; background: var(--green); border-radius: 4px; }
-    .level.active i { animation: sound .65s ease-in-out infinite alternate; }
-    .level i:nth-child(3n) { animation-delay: .12s; }
-    .level i:nth-child(2n) { animation-delay: .28s; }
-
-    .result-panel { padding: 34px 36px; }
-    .result-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
-    .result-header h2 { margin: 0; font-size: 14px; font-weight: 750; }
-    .result-meta { color: var(--muted); font-size: 12px; }
-    .transcripts { display: flex; max-height: 280px; flex-direction: column; gap: 17px; overflow-y: auto; padding-top: 20px; }
-    .empty-state { margin: 34px 0; color: #78857f; font-family: Georgia, "Times New Roman", serif; font-size: 20px; line-height: 1.45; }
-    .transcript { margin: 0; font-size: 17px; line-height: 1.65; overflow-wrap: anywhere; animation: appear .35s ease both; }
-    .transcript + .transcript { padding-top: 15px; border-top: 1px solid var(--line); }
-    .error { color: #b44836; font-size: 14px; line-height: 1.5; }
-    @keyframes appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pulse { from { transform: scale(.92); opacity: .75; } to { transform: scale(1.13); opacity: 0; } }
-    @keyframes sound { to { height: 18px; } }
-
-    @media (max-width: 700px) {
-      .shell { width: min(100% - 32px, 540px); padding-top: 18px; }
-      main { padding-top: 46px; }
-      .intro { margin-bottom: 25px; }
-      .workspace { grid-template-columns: 1fr; }
-      .record-panel { min-height: 290px; padding: 28px 22px; }
-      .language-row { margin: -12px -8px 0 0; }
-      .result-panel { min-height: 260px; padding: 25px 22px; }
-      .footnote { flex-direction: column; }
-      .connection { font-size: 0; gap: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    }
+    #red { background: #d93a2b; }
+    #green { background: #14894f; }
+    .light.on { opacity: 1; box-shadow: 0 0 36px currentColor; }
+    #red.on { box-shadow: 0 0 36px #d93a2b; }
+    #green.on { box-shadow: 0 0 36px #14894f; }
+    meter { width: 220px; }
+    select, #startMic { font: inherit; padding: 7px 12px; }
+    #transcripts { text-align: left; max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid #dce4df; border-radius: 8px; padding: 4px 18px; }
+    #logs { height: 320px; overflow: auto; text-align: left; white-space: pre-wrap; background: #172d28; color: #dff3e8; border-radius: 8px; padding: 12px; font: 12px/1.5 Consolas, monospace; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
-        </span>
-        <span>Lời thành chữ</span>
-      </div>
-      <div class="connection"><span class="connection-dot"></span> API sẵn sàng</div>
-    </header>
+  <h1>Smart Drive</h1>
+  <p>Nói “hey smart drive” để bật đèn xanh.</p>
 
-    <main>
-      <section class="intro">
-        <div class="eyebrow">Ghi âm · Nhận dạng · Hoàn tất</div>
-        <h1>Nói điều bạn nghĩ.<br><span>Giữ lại bằng chữ.</span></h1>
-      </section>
-
-      <section class="workspace" aria-label="Công cụ chuyển giọng nói thành văn bản">
-        <div class="record-panel">
-          <label class="language-row" for="language">Ngôn ngữ
-            <select id="language">
-              <option value="vi" selected>Tiếng Việt</option>
-              <option value="en">English</option>
-              <option value="auto">Tự nhận diện</option>
-            </select>
-          </label>
-          <button class="mic-button" id="recordButton" type="button" aria-label="Bắt đầu ghi âm">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>
-          </button>
-          <p class="record-title" id="recordTitle" aria-live="polite">Sẵn sàng lắng nghe</p>
-          <p class="record-hint" id="recordHint">Micro đang tắt</p>
-          <div class="level" id="level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-
-        <div class="result-panel">
-          <div class="result-header">
-            <h2>Bản chép lời</h2>
-            <span class="result-meta" id="resultMeta">Chưa có nội dung</span>
-          </div>
-          <div class="transcripts" id="transcripts" aria-live="polite" aria-relevant="additions">
-            <p class="empty-state" id="emptyState">Chưa có bản chép lời.</p>
-          </div>
-        </div>
-      </section>
-    </main>
+  <div class="lights">
+    <button id="red" class="light on" type="button">Đỏ</button>
+    <button id="green" class="light" type="button">Xanh</button>
   </div>
 
-  <script>
-    const button = document.querySelector("#recordButton");
-    const title = document.querySelector("#recordTitle");
-    const hint = document.querySelector("#recordHint");
-    const level = document.querySelector("#level");
-    const transcripts = document.querySelector("#transcripts");
-    const emptyState = document.querySelector("#emptyState");
-    const resultMeta = document.querySelector("#resultMeta");
-    const language = document.querySelector("#language");
-    let recorder;
-    let chunks = [];
+  <p id="status" aria-live="polite">Đang bật micro...</p>
+  <meter id="level" min="0" max="0.15" value="0"></meter>
+  <p><button id="startMic" type="button" hidden>Bật micro</button></p>
+  <p>
+    <label>Ngôn ngữ khi đèn xanh
+      <select id="language">
+        <option value="vi" selected>Tiếng Việt</option>
+        <option value="en">English</option>
+        <option value="auto">Tự nhận diện</option>
+      </select>
+    </label>
+  </p>
+  <div id="transcripts" aria-live="polite"></div>
+  <h2>Log</h2>
+  <pre id="logs"></pre>
 
-    function setRecordingState(recording) {
-      button.classList.toggle("recording", recording);
-      button.setAttribute("aria-label", recording ? "Dừng ghi âm và chuyển thành văn bản" : "Bắt đầu ghi âm");
-      title.textContent = recording ? "Đang ghi âm" : "Sẵn sàng lắng nghe";
-      hint.textContent = recording ? "Micro đang thu âm" : "Micro đang tắt";
-      level.classList.toggle("active", recording);
+  <script>
+    const THRESHOLD = 0.02;    // ngưỡng âm lượng coi là đang nói
+    const SILENCE_MS = 700;    // im lặng bao lâu thì cắt câu
+    const MAX_MS = 8000;       // độ dài tối đa một đoạn
+    const IDLE_MS = 3000;      // không ai nói thì bỏ đoạn, ghi lại
+    const GREEN_MS = 10000;
+
+    const $ = (id) => document.getElementById(id);
+    let stream, context, analyser, samples, greenTimer;
+    let isGreen = false;
+    let queue = Promise.resolve();
+
+    function addLog(line) {
+      const box = $("logs");
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+      box.append(line + "\n");
+      while (box.childNodes.length > 500) box.firstChild.remove();
+      if (atBottom) box.scrollTop = box.scrollHeight;
     }
 
-    async function startRecording() {
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        throw new Error("Trình duyệt này chưa hỗ trợ ghi âm. Hãy thử phiên bản Chrome, Edge hoặc Firefox mới.");
+    function log(...args) {
+      const time = new Date().toLocaleTimeString("en-GB");
+      console.log(time, ...args);
+      const text = args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" ");
+      addLog(`${time} | WEB     | ${text}`);
+    }
+
+    let lastLogId = "0";
+    function connectLogs() {
+      const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+      const socket = new WebSocket(`${scheme}//${location.host}/ws/logs?after=${lastLogId}`);
+      socket.onmessage = (e) => {
+        // id lớn hơn giới hạn số nguyên của JS nên đọc dạng chuỗi
+        lastLogId = e.data.match(/"id":\s*(\d+)/)[1];
+        addLog(JSON.parse(e.data).line);
+      };
+      socket.onclose = () => setTimeout(connectLogs, 1000);
+    }
+
+    function setStatus(text) { $("status").textContent = text; }
+
+    function setLight(green) {
+      isGreen = green;
+      $("green").classList.toggle("on", green);
+      $("red").classList.toggle("on", !green);
+      log(green ? "Đèn XANH" : "Đèn ĐỎ");
+    }
+
+    function turnGreen() {
+      clearTimeout(greenTimer);
+      setLight(true);
+      greenTimer = setTimeout(() => setLight(false), GREEN_MS);
+    }
+
+    const WAKE = "heysmartdrive";
+    const WAKE_THRESHOLD = 0.75;
+
+    function bigrams(s) {
+      const m = new Map();
+      for (let i = 0; i < s.length - 1; i++) {
+        const g = s.slice(i, i + 2);
+        m.set(g, (m.get(g) || 0) + 1);
       }
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const preferredType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]
-        .find((type) => MediaRecorder.isTypeSupported(type));
-      recorder = preferredType ? new MediaRecorder(stream, { mimeType: preferredType }) : new MediaRecorder(stream);
-      chunks = [];
-      recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        await sendRecording(new Blob(chunks, { type: recorder.mimeType || "audio/webm" }));
+      return m;
+    }
+
+    function cosine(a, b) {
+      const x = bigrams(a), y = bigrams(b);
+      let dot = 0;
+      for (const [g, n] of x) dot += n * (y.get(g) || 0);
+      const norm = (m) => Math.hypot(...m.values());
+      return dot / (norm(x) * norm(y) || 1);
+    }
+
+    function isWakePhrase(text) {
+      const c = text.toLowerCase().replace(/[^a-z]/g, "");
+      let best = 0;
+      for (let len = WAKE.length - 3; len <= WAKE.length + 3; len++)
+        for (let i = 0; i === 0 || i + len <= c.length; i++)
+          best = Math.max(best, cosine(c.slice(i, i + len), WAKE));
+      log("Điểm câu gọi:", best.toFixed(2), text);
+      return best >= WAKE_THRESHOLD;
+    }
+
+    function volume() {
+      analyser.getFloatTimeDomainData(samples);
+      return Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+    }
+
+    function recordSegment() {
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      const started = Date.now();
+      let lastVoice = 0;
+      const wasGreen = isGreen;
+
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        recordSegment(); // ghi đoạn tiếp theo ngay, mic không tắt
+        if (!lastVoice) return;
+        const blob = new Blob(chunks, { type: recorder.mimeType });
+        // Câu gọi là tiếng Anh nên khi đèn đỏ dùng "en"
+        const language = wasGreen ? $("language").value : "en";
+        queue = queue.then(() => handle(blob, language, wasGreen)).catch((error) => {
+          log("Lỗi:", error.message);
+          setStatus(error.message);
+        });
       };
       recorder.start();
-      setRecordingState(true);
-    }
 
-    async function sendRecording(blob) {
-      if (!blob.size) {
-        title.textContent = "Không có âm thanh";
-        hint.textContent = "Hãy thử ghi âm lại";
-        return;
-      }
-      button.disabled = true;
-      title.textContent = "Đang chuyển thành văn bản";
-      hint.textContent = "Đang gửi bản ghi an toàn qua WebSocket";
-      resultMeta.textContent = "Đang xử lý…";
-      try {
-        const base64 = (await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result.split(",")[1]);
-          reader.onerror = () => reject(new Error("Không thể đọc bản ghi âm."));
-          reader.readAsDataURL(blob);
-        }));
-        const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
-        const socket = new WebSocket(`${scheme}//${window.location.host}/ws/transcribe`);
-        const response = await new Promise((resolve, reject) => {
-          socket.onopen = () => socket.send(JSON.stringify({ audio_base64: base64, language: language.value }));
-          socket.onmessage = (event) => resolve(JSON.parse(event.data));
-          socket.onerror = () => reject(new Error("Không kết nối được API. Hãy kiểm tra máy chủ."));
-          socket.onclose = (event) => { if (!event.wasClean) reject(new Error("Kết nối bị ngắt trước khi hoàn tất.")); };
-        });
-        socket.close();
-        if (response.error) throw new Error(response.error);
-        if (response.text) {
-          if (emptyState.isConnected) emptyState.remove();
-          const paragraph = document.createElement("p");
-          paragraph.className = "transcript";
-          paragraph.textContent = response.text;
-          transcripts.append(paragraph);
-          transcripts.scrollTop = transcripts.scrollHeight;
-          resultMeta.textContent = response.language ? `Ngôn ngữ: ${response.language}` : "Hoàn tất";
-        } else {
-          resultMeta.textContent = "Không nhận diện được lời nói";
+      const timer = setInterval(() => {
+        const level = volume();
+        const now = Date.now();
+        $("level").value = level;
+        if (level > THRESHOLD) lastVoice = now;
+        const done = lastVoice
+          ? now - lastVoice > SILENCE_MS || now - started > MAX_MS
+          : now - started > IDLE_MS;
+        if (done) {
+          clearInterval(timer);
+          recorder.stop();
         }
-        title.textContent = "Đã chuyển thành văn bản";
-        hint.textContent = "Micro đang tắt";
+      }, 50);
+    }
+
+    async function handle(blob, language, wasGreen) {
+      log(`Gửi đoạn ghi âm ${(blob.size / 1024).toFixed(1)} KB, language=${language}`);
+      const response = await send(blob, language);
+      log("Nhận:", response);
+      if (response.error) throw new Error(response.error);
+      if (!response.text) return;
+
+      if (isWakePhrase(response.text)) {
+        turnGreen();
+      } else if (wasGreen) {
+        const p = document.createElement("p");
+        p.textContent = response.text;
+        $("transcripts").append(p);
+        $("transcripts").scrollTop = $("transcripts").scrollHeight;
+      }
+      setStatus("Đang nghe...");
+    }
+
+    async function send(blob, language) {
+      const base64 = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = () => reject(new Error("Không đọc được bản ghi."));
+        reader.readAsDataURL(blob);
+      });
+      const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+      const socket = new WebSocket(`${scheme}//${location.host}/ws/transcribe`);
+      return new Promise((resolve, reject) => {
+        socket.onopen = () => socket.send(JSON.stringify({ audio_base64: base64, language }));
+        socket.onmessage = (e) => { resolve(JSON.parse(e.data)); socket.close(); };
+        socket.onerror = () => reject(new Error("Không kết nối được máy chủ."));
+        socket.onclose = () => reject(new Error("Kết nối bị ngắt."));
+      });
+    }
+
+    async function startMic() {
+      try {
+        stream ??= await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } });
+        context ??= new AudioContext();
+        // Trình duyệt có thể chặn audio tới khi người dùng bấm vào trang
+        const resume = context.resume();
+        await Promise.race([resume, new Promise((r) => setTimeout(r, 500))]);
+        if (context.state !== "running") {
+          $("startMic").hidden = false;
+          setStatus("Bấm “Bật micro” để bắt đầu.");
+          return;
+        }
+        $("startMic").hidden = true;
+        if (analyser) return;
+        analyser = context.createAnalyser();
+        samples = new Float32Array(analyser.fftSize);
+        context.createMediaStreamSource(stream).connect(analyser);
+        setStatus("Đang nghe...");
+        recordSegment();
       } catch (error) {
-        title.textContent = "Chưa thể xử lý bản ghi";
-        hint.textContent = "Bạn có thể thử ghi âm lại";
-        resultMeta.textContent = "Có lỗi xảy ra";
-        const message = document.createElement("p");
-        message.className = "error";
-        message.textContent = error.message;
-        transcripts.append(message);
-      } finally {
-        button.disabled = false;
+        $("startMic").hidden = false;
+        setStatus("Không mở được micro: " + error.message);
       }
     }
 
-    button.addEventListener("click", async () => {
-      if (recorder?.state === "recording") {
-        recorder.stop();
-        setRecordingState(false);
-        title.textContent = "Đang gửi bản ghi";
-        hint.textContent = "Vui lòng đợi trong giây lát";
-        return;
-      }
-      try {
-        await startRecording();
-      } catch (error) {
-        title.textContent = "Không thể bắt đầu ghi âm";
-        hint.textContent = error.message;
-      }
-    });
+    $("startMic").addEventListener("click", startMic);
+    connectLogs();
+    startMic();
   </script>
 </body>
 </html>

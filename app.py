@@ -1,12 +1,14 @@
 import asyncio
 import base64
 import binascii
+import itertools
 import logging
 import os
+import sys
 import tempfile
 import time
 import uuid
-import sys
+from collections import deque
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -27,6 +29,25 @@ for name in ("httpx", "httpx2", "faster_whisper"):
     logging.getLogger(name).setLevel(logging.WARNING)
 logging.getLogger("huggingface_hub").setLevel(logging.ERROR)
 logger = logging.getLogger("app")
+
+
+class BufferHandler(logging.Handler):
+    """Giữ 500 dòng log gần nhất để hiện lên web."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.lines: deque[tuple[int, str]] = deque(maxlen=500)
+        self.ids = itertools.count(time.time_ns())
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.lines.append((next(self.ids), self.format(record)))
+
+
+log_buffer = BufferHandler()
+log_buffer.setFormatter(
+    logging.Formatter("%(asctime)s | %(levelname)-7s | %(message)s", "%H:%M:%S")
+)
+logging.getLogger().addHandler(log_buffer)
 
 BASE_DIR = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
@@ -72,7 +93,13 @@ def transcribe_audio(
         logger.info("[%s] 3/4 Đang nhận dạng...", rid)
         start = time.perf_counter()
         segments, info = get_model().transcribe(
-            audio_path, language=language, vad_filter=True
+            audio_path,
+            language=language,
+            vad_filter=True,
+            beam_size=1,
+            temperature=0.0,
+            condition_on_previous_text=False,
+            hotwords="Hey Smart Drive" if language == "en" else None,
         )
         logger.info(
             "[%s]     Audio dài %.1fs, ngôn ngữ: %s", rid, info.duration, info.language
@@ -105,6 +132,25 @@ async def send_json(websocket: WebSocket, rid: str, payload: dict) -> None:
 async def home() -> FileResponse:
     logger.info("Trình duyệt mở trang chủ")
     return FileResponse(BASE_DIR / "static" / "index.html")
+
+
+@app.websocket("/ws/logs")
+async def log_socket(websocket: WebSocket, after: int = 0) -> None:
+    await websocket.accept()
+    try:
+        while True:
+            for line_id, line in list(log_buffer.lines):
+                if line_id > after:
+                    await websocket.send_json({"id": line_id, "line": line})
+                    after = line_id
+            try:
+                message = await asyncio.wait_for(websocket.receive(), 0.5)
+                if message["type"] == "websocket.disconnect":
+                    break
+            except asyncio.TimeoutError:
+                pass
+    except (WebSocketDisconnect, RuntimeError):
+        pass
 
 
 @app.websocket("/ws/transcribe")
@@ -165,7 +211,6 @@ async def transcribe_socket(websocket: WebSocket) -> None:
 
 if __name__ == "__main__":
     import subprocess
-    import sys
 
     try:
         subprocess.run(
